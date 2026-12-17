@@ -1,460 +1,245 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Crash Lab - Jeu simulé</title>
-
-<style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: #08111f;
-  color: white;
-  font-family: Arial, sans-serif;
-}
-
-header {
-  padding: 18px;
-  background: #101e31;
-  text-align: center;
-  font-weight: bold;
-  letter-spacing: 2px;
-}
-
-main {
-  max-width: 550px;
-  margin: 25px auto;
-  padding: 15px;
-}
-
-.card {
-  background: #101e31;
-  border: 1px solid #263c59;
-  border-radius: 20px;
-  padding: 20px;
-}
-
-.arena {
-  height: 280px;
-  border-radius: 15px;
-  background:
-    radial-gradient(circle at 50% 100%, #174d55, #102b42 55%, #0a1727);
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-}
-
-.plane {
-  font-size: 55px;
-  position: absolute;
-  left: 10%;
-  top: 55%;
-  transition: transform .1s linear;
-}
-
-.multiplier {
-  font-size: 65px;
-  font-weight: 900;
-  color: #41d69d;
-  z-index: 2;
-}
-
-.status {
-  margin-top: 10px;
-  background: #203752;
-  padding: 9px 15px;
-  border-radius: 20px;
-  font-size: 12px;
-  z-index: 2;
-}
-
-.progress {
-  height: 9px;
-  background: #263c59;
-  border-radius: 20px;
-  margin: 20px 0;
-  overflow: hidden;
-}
-
-.fill {
-  height: 100%;
-  width: 0%;
-  background: #41d69d;
-}
-
-.buttons {
-  display: flex;
-  gap: 12px;
-  margin-top: 20px;
-}
-
-button {
-  flex: 1;
-  padding: 15px 10px;
-  border: 0;
-  border-radius: 12px;
-  font-size: 15px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.bet {
-  background: #41d69d;
-  color: #062417;
-}
-
-.cash {
-  background: #f6bd4a;
-  color: #302000;
-}
-
-button:disabled {
-  opacity: .35;
-  cursor: not-allowed;
-}
-
-.details {
-  display: flex;
-  gap: 10px;
-  margin-top: 18px;
-}
-
-.detail {
-  flex: 1;
-  padding: 15px;
-  background: #0b1727;
-  border-radius: 12px;
-}
-
-.detail small {
-  color: #9fb2ca;
-}
-
-.detail strong {
-  display: block;
-  margin-top: 8px;
-  font-size: 21px;
-}
-
-.message {
-  text-align: center;
-  margin-top: 15px;
-  color: #9fb2ca;
-  font-size: 13px;
-}
-
-.history {
-  margin-top: 20px;
-}
-
-.history-item {
-  background: #203752;
-  padding: 10px;
-  margin-top: 7px;
-  border-radius: 8px;
-}
-
-.warning {
-  color: #ffd98a;
-  font-size: 12px;
-  line-height: 1.5;
-  margin-top: 20px;
-}
-
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <title>Crash Lab — Jeu simulé</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-<header>CRASH LAB — SIMULATION</header>
+<header>
+  <div class="brand">
+    <span class="logo">CL</span>
+    <div>
+      <b>CRASH LAB</b>
+      <small>Jeu Crash simulé · crédits virtuels</small>
+    </div>
+  </div>
+  <span class="pill">AUCUN ARGENT RÉEL</span>
+</header>
 
 <main>
 
-<div class="card">
+  <div class="topline">
+    <div>
+      <div class="eyebrow">SIMULATION EN DIRECT</div>
+      <h1>Crash</h1>
+    </div>
+    <div class="roundbox">
+      MANCHE <b id="round">—</b>
+    </div>
+  </div>
 
-<div class="arena">
+  <section class="game">
 
-<div class="plane" id="plane">✈️</div>
+    <div class="sky">
+      <div id="plane" class="plane">✈</div>
+      <div id="multiplier" class="multiplier">1.00x</div>
+      <div id="phase" class="phase">Connexion…</div>
 
-<div class="multiplier" id="multiplier">
-1.00x
-</div>
+      <div class="progress">
+        <div id="progressFill"></div>
+      </div>
 
-<div class="status" id="status">
-Connexion...
-</div>
+      <p id="gameMessage">
+        Connexion au serveur de simulation…
+      </p>
+    </div>
 
-</div>
+    <div class="quick-stats">
+      <div>
+        <small>Solde virtuel</small>
+        <b id="balance">—</b>
+      </div>
 
-<div class="progress">
-<div class="fill" id="fill"></div>
-</div>
+      <div>
+        <small>Résultat manche</small>
+        <b id="result">En attente</b>
+      </div>
 
-<div class="buttons">
+      <div>
+        <small>Votre statut</small>
+        <b id="betStatus">Aucune mise</b>
+      </div>
+    </div>
 
-<button class="bet" id="betBtn" disabled>
-SIMULER UNE MISE
-</button>
+    <div class="controls">
 
-<button class="cash" id="cashBtn" disabled>
-SIMULER UN RETRAIT
-</button>
+      <div class="section-head">
+        <div>
+          <h2>Mode manuel</h2>
+          <p>
+            Choisissez une mise virtuelle puis encaissez pendant le vol.
+          </p>
+        </div>
+        <span class="mode-tag">MANUEL</span>
+      </div>
 
-</div>
+      <label for="stake">
+        Montant de la mise (crédits)
+      </label>
 
-<div class="message" id="message">
-En attente du serveur...
-</div>
+      <input
+        id="stake"
+        type="number"
+        min="10"
+        step="10"
+        value="100"
+      >
 
-<div class="details">
+      <div class="buttons">
+        <button id="betBtn" class="primary" disabled>
+          Placer la mise
+        </button>
 
-<div class="detail">
-<small>Manche</small>
-<strong id="round">--</strong>
-</div>
+        <button id="cashBtn" class="cash" disabled>
+          Encaisser
+        </button>
+      </div>
 
-<div class="detail">
-<small>Résultat</small>
-<strong id="result">--</strong>
-</div>
+      <div class="divider"></div>
 
-</div>
+      <div class="section-head">
+        <div>
+          <h2>Mode Auto Bet</h2>
+          <p>
+            Le serveur place automatiquement une mise à chaque nouvelle manche.
+          </p>
+        </div>
+        <span class="mode-tag auto">AUTO</span>
+      </div>
 
-<div class="history">
-<h3>Historique</h3>
-<div id="history"></div>
-</div>
+      <div class="settings">
 
-<div class="warning">
-Simulation éducative uniquement. Les mises et retraits
-sont virtuels. Aucun argent réel n'est engagé.
-Ce jeu n'est pas connecté à 1xBet.
-</div>
+        <label>
+          Mise de base
+          <input
+            id="baseStake"
+            type="number"
+            min="10"
+            step="10"
+            value="100"
+          >
+        </label>
 
-</div>
+        <label>
+          Mise maximale
+          <input
+            id="maxStake"
+            type="number"
+            min="10"
+            step="10"
+            value="500"
+          >
+        </label>
+
+        <label>
+          Auto cashout (x)
+          <input
+            id="cashoutAt"
+            type="number"
+            min="1.01"
+            step="0.01"
+            value="2.00"
+          >
+        </label>
+
+        <label>
+          Nombre de manches
+          <input
+            id="maxRounds"
+            type="number"
+            min="0"
+            step="1"
+            value="0"
+          >
+          <small>
+            0 = sans limite, jusqu'à désactivation ou solde insuffisant.
+          </small>
+        </label>
+
+      </div>
+
+      <div class="buttons">
+        <button id="saveAuto" class="secondary" disabled>
+          Enregistrer les paramètres
+        </button>
+
+        <button id="toggleAuto" class="primary" disabled>
+          Activer Auto Bet
+        </button>
+      </div>
+
+      <div id="autoStatus" class="helper">
+        Auto Bet désactivé.
+      </div>
+
+    </div>
+  </section>
+
+  <section class="lower">
+
+    <article class="panel">
+      <h2>Statistiques de session</h2>
+
+      <div class="stats">
+        <div>
+          <small>Mises totales</small>
+          <b id="wagered">0</b>
+        </div>
+
+        <div>
+          <small>Retours virtuels</small>
+          <b id="returned">0</b>
+        </div>
+
+        <div>
+          <small>Profit / perte</small>
+          <b id="profit">0</b>
+        </div>
+
+        <div>
+          <small>Gagnées / perdues</small>
+          <b id="winsLosses">0 / 0</b>
+        </div>
+      </div>
+
+      <button id="reset" class="reset">
+        Réinitialiser les crédits de démonstration
+      </button>
+    </article>
+
+    <article class="panel">
+      <h2>Historique récent</h2>
+
+      <div id="history" class="history">
+        <span class="muted">En attente…</span>
+      </div>
+    </article>
+
+  </section>
+
+  <div id="toast" role="status" class="toast"></div>
+
+  <div class="warning">
+    <b>Simulation uniquement.</b>
+    Les crédits sont fictifs. Le résultat est généré par notre propre serveur ;
+    aucune connexion, donnée, prédiction ou opération de pari sur 1xBet
+    n'est utilisée. Les manches sont indépendantes et aucune méthode
+    ne garantit un gain.
+  </div>
+
+  <footer>
+    Crash Lab · Prototype éducatif à deux écrans
+  </footer>
+
 </main>
 
+<script src="config.js"></script>
 <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
-
-<script>
-const SERVER_URL = "https://crash-lab-server.onrender.com/";
-
-const socket = io(SERVER_URL);
-
-const $ = id => document.getElementById(id);
-
-let current = null;
-let hasBet = false;
-let hasCashed = false;
-let activeRound = null;
-let animation = null;
-
-function renderHistory(items) {
-
-  $("history").innerHTML = "";
-
-  items.forEach(item => {
-
-    const div = document.createElement("div");
-
-    div.className = "history-item";
-
-    div.textContent =
-      "Manche " + item.round +
-      " — " + Number(item.multiplier).toFixed(2) + "x";
-
-    $("history").appendChild(div);
-
-  });
-
-}
-
-function resetRound(data) {
-
-  if (activeRound === data.round) return;
-
-  activeRound = data.round;
-
-  hasBet = false;
-  hasCashed = false;
-
-  $("betBtn").disabled = false;
-  $("cashBtn").disabled = true;
-
-  $("betBtn").textContent = "SIMULER UNE MISE";
-  $("cashBtn").textContent = "SIMULER UN RETRAIT";
-
-  $("result").textContent = "--";
-
-}
-
-function animateFlight(data) {
-
-  cancelAnimationFrame(animation);
-
-  function frame() {
-
-    if (!current || current.phase !== "flying") return;
-
-    const elapsed = Date.now() - data.startedAt;
-
-    const progress = Math.min(
-      elapsed / data.flightDuration,
-      0.999
-    );
-
-    const value = Math.exp(
-      Math.log(data.target) * progress
-    );
-
-    $("multiplier").textContent =
-      value.toFixed(2) + "x";
-
-    $("fill").style.width =
-      (progress * 100) + "%";
-
-    $("plane").style.transform =
-      `translate(${progress * 220}px, ${-progress * 110}px)`;
-
-    animation = requestAnimationFrame(frame);
-
-  }
-
-  frame();
-
-}
-
-function render(data) {
-
-  current = data;
-
-  $("round").textContent = data.round;
-
-  renderHistory(data.history || []);
-
-  if (data.phase === "waiting") {
-
-    resetRound(data);
-
-    cancelAnimationFrame(animation);
-
-    $("multiplier").textContent = "1.00x";
-
-    $("status").textContent = "PRÉPARATION DU DÉPART";
-
-    $("message").textContent =
-      "Décollage dans " +
-      Math.max(0, Math.ceil(
-        (data.countdownEndsAt - Date.now()) / 1000
-      )) + " secondes";
-
-    $("plane").style.transform = "translate(0,0)";
-
-    $("fill").style.width = "0%";
-
-  }
-
-  if (data.phase === "flying") {
-
-    $("status").textContent = "AVION EN VOL";
-
-    $("message").textContent =
-      "Le multiplicateur augmente...";
-
-    $("betBtn").disabled = true;
-
-    $("cashBtn").disabled = !hasBet || hasCashed;
-
-    animateFlight(data);
-
-  }
-
-  if (data.phase === "crashed") {
-
-    cancelAnimationFrame(animation);
-
-    $("multiplier").textContent =
-      Number(data.target).toFixed(2) + "x";
-
-    $("status").textContent = "BOUM ! EXPLOSION";
-
-    $("message").textContent =
-      "La manche est terminée.";
-
-    $("result").textContent =
-      Number(data.target).toFixed(2) + "x";
-
-    $("plane").style.transform =
-      "translate(240px,-160px) rotate(30deg)";
-
-    $("fill").style.width = "100%";
-
-    $("betBtn").disabled = true;
-    $("cashBtn").disabled = true;
-
-  }
-
-}
-
-$("betBtn").addEventListener("click", () => {
-
-  if (!current || current.phase !== "waiting") return;
-
-  hasBet = true;
-
-  $("betBtn").disabled = true;
-
-  $("betBtn").textContent = "MISE SIMULÉE ENREGISTRÉE";
-
-  $("message").textContent =
-    "Participation virtuelle enregistrée.";
-
-});
-
-$("cashBtn").addEventListener("click", () => {
-
-  if (
-    !current ||
-    current.phase !== "flying" ||
-    !hasBet ||
-    hasCashed
-  ) return;
-
-  hasCashed = true;
-
-  $("cashBtn").disabled = true;
-
-  $("cashBtn").textContent = "RETRAIT EFFECTUÉ";
-
-  $("message").textContent =
-    "Retrait virtuel à " + $("multiplier").textContent;
-
-});
-
-socket.on("connect", () => {
-
-  socket.emit("request-state");
-
-});
-
-socket.on("disconnect", () => {
-
-  $("status").textContent = "CONNEXION PERDUE";
-
-});
-
-socket.on("game-state", render);
-
-</script>
+<script src="app.js"></script>
 
 </body>
 </html>
